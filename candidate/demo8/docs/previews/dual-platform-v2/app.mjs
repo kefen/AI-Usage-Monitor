@@ -463,7 +463,7 @@ function localActivityPage(){
   const range=state.activityRange??'week';
   if(!enabledIds(prefs).length)return empty();
   const events=observedActivity(localReading,localClaude,selectedIds(),state.activityRange);
-  const hint=selectedIds().includes('codex')&&codexConnection==='read-failed'?sourceLabel('codex'):selectedIds().some(hasReading)?ui('所选时段暂无活动','No activity in this period','所選時段暫無活動'):t('firstReading');
+const hint=selectedIds().includes('codex')&&codexConnection==='read-failed'?ui('读取 Codex 失败，请重试','Could not read Codex; retry','讀取 Codex 失敗，請重試'):selectedIds().some(hasReading)?ui('所选时段暂无活动','No activity in this period','所選時段暫無活動'):t('firstReading');
   return `<div class="table-toolbar"><span class="muted">UTC</span><div><select data-activity-range aria-label="${ui('时间范围','Date range','時間範圍')}"><option value="week" ${range==='week'?'selected':''}>${ui('近 7 天','Last 7 days','近 7 天')}</option><option value="month" ${range==='month'?'selected':''}>${ui('本月','This month','本月')}</option></select>${scopeFilter()}${events.length?button('export','export','download'):''}</div></div>
     <table class="activity-table"><thead><tr>${['platform','project','model','time','tokens'].map(k=>`<th>${t(k)}</th>`).join('')}</tr></thead>
     <tbody>${events.length?events.map(event=>`<tr data-observed-activity="${event.evidence}"><td><span class="table-provider">${brand(event.id)}${names[event.id]}</span></td><td>—</td><td>—</td><td>${escape(event.when.replace('T',' ').replace(/\.\d{3}Z$/,' UTC'))}</td><td>${new Intl.NumberFormat(locale).format(event.tokens)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty-activity">${icon('clock-3')} ${hint}</td></tr>`}</tbody></table>
