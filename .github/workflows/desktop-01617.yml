@@ -1,7 +1,7 @@
-name: Desktop 0.16.17 native acceptance
+name: Desktop 0.16.18 native acceptance
 on:
   push:
-    branches: [codex/desktop-update-01617-qa]
+    branches: [codex/desktop-update-01618-qa]
 permissions: {contents: read}
 jobs:
   accept:
@@ -9,14 +9,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-2022, platform: windows, suffix: Windows-x64-Setup.exe, sha: 23bf85f0d4f625cb7277168ec8ef97d2360a3b26021c106b7480fc17b276935d}
-          - {os: macos-15, platform: macos, suffix: r2-macOS-Apple-Silicon.dmg, sha: ffe64ad5c1b96384dacd2e655debcb481409859ed04a7f89f411f7111aa1b4bd}
-          - {os: macos-15-intel, platform: macos, suffix: r2-macOS-Intel.dmg, sha: 5c17131610f1475aaadb1beaeeeda42229864247359d90888f231a4d16d6f312}
+          - {os: windows-2022, platform: windows, suffix: Windows-x64-Setup.exe, sha: 958aca96a75e36c0d44529797dbe0394d20ecf882fdbbe6e70e98567e75ea755}
+          - {os: macos-15, platform: macos, suffix: r2-macOS-Apple-Silicon.dmg, sha: 80a63bff275dba39d59e99b1261c8b6a0e9e3a68d75f21df9b4c087688da0ec2}
+          - {os: macos-15-intel, platform: macos, suffix: r2-macOS-Intel.dmg, sha: dc4d30191b8407095a170e740de39c53ad45e94b59ab8f88c890c977680b235e}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      PRIOR: AI-Usage-Monitor-0.16.16-${{ matrix.suffix }}
-      NEXT: AI-Usage-Monitor-0.16.17-${{ matrix.suffix }}
+      PRIOR: AI-Usage-Monitor-0.16.17-${{ matrix.suffix }}
+      NEXT: AI-Usage-Monitor-0.16.18-${{ matrix.suffix }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -25,17 +25,17 @@ jobs:
       - name: Verify prior public installer
         shell: bash
         run: |
-          curl --fail --retry 3 -L "https://github.com/kefen/AI-Usage-Monitor/releases/download/${{ matrix.platform }}%2Fv0.16.16/$PRIOR" -o "$PRIOR"
+          curl --fail --retry 3 -L "https://github.com/kefen/AI-Usage-Monitor/releases/download/${{ matrix.platform }}%2Fv0.16.17/$PRIOR" -o "$PRIOR"
           python -c "import hashlib,sys; assert hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest()=='${{ matrix.sha }}'" "$PRIOR"
       - name: Build Windows setup
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $stage="$pwd/candidate/demo8/build/windows-0.16.17-stage"
+          $stage="$pwd/candidate/demo8/build/windows-0.16.18-stage"
           New-Item -ItemType Directory "$pwd/candidate/demo8/build" | Out-Null
           $p=Start-Process ".\$env:PRIOR" -WindowStyle Hidden -ArgumentList "--test-install `"$stage`"" -Wait -PassThru
           if ($p.ExitCode) { throw 'Old setup failed' }
-          foreach ($item in 'assets/Monitor.ico','desktop/demo8/main.mjs','desktop/demo8/dock.mjs','desktop/demo8/package.json','docs/previews/dual-platform-v2/model.mjs','package.json') {
+          foreach ($item in 'assets/Monitor.ico','desktop/demo8/main.mjs','desktop/demo8/dock.mjs','desktop/demo8/package.json','docs/previews/dual-platform-v2/app.mjs','docs/previews/dual-platform-v2/model.mjs','package.json') {
             Copy-Item "candidate/demo8/$item" "$stage/resources/app/$item" -Force
             if ((Get-FileHash "candidate/demo8/$item").Hash -ne (Get-FileHash "$stage/resources/app/$item").Hash) { throw "Stage mismatch: $item" }
           }
@@ -46,7 +46,7 @@ jobs:
           $probe=Join-Path $env:RUNNER_TEMP probe
           $p=Start-Process ".\$env:NEXT" -WindowStyle Hidden -ArgumentList "--test-install `"$probe`"" -Wait -PassThru
           if($p.ExitCode){throw "Candidate extraction failed: $($p.ExitCode)"}
-          foreach($item in 'package.json','desktop/demo8/main.mjs','desktop/demo8/dock.mjs','docs/previews/dual-platform-v2/model.mjs'){
+          foreach($item in 'package.json','desktop/demo8/main.mjs','desktop/demo8/dock.mjs','docs/previews/dual-platform-v2/app.mjs','docs/previews/dual-platform-v2/model.mjs'){
             if((Get-FileHash "$probe/resources/app/$item").Hash -ne (Get-FileHash "candidate/demo8/$item").Hash){throw "Package mismatch: $item"}
           }
       - name: Build native Mac DMG
@@ -61,7 +61,7 @@ jobs:
           cp "$mount/.VolumeIcon.icns" "$volume/.VolumeIcon.icns"
           hdiutil detach "$mount"
           ditto candidate/demo8 "$app/Contents/Resources/app"
-          for field in CFBundleVersion CFBundleShortVersionString; do /usr/libexec/PlistBuddy -c "Set :$field 0.16.17" "$app/Contents/Info.plist"; done
+          for field in CFBundleVersion CFBundleShortVersionString; do /usr/libexec/PlistBuddy -c "Set :$field 0.16.18" "$app/Contents/Info.plist"; done
           codesign --force --sign - "$app"
           codesign --verify --deep --strict "$app"
           ln -s /Applications "$volume/Applications"

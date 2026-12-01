@@ -1,4 +1,4 @@
-export const DEMO_VERSION='0.16.17';
+export const DEMO_VERSION='0.16.18';
 export const SAMPLE_PREFIX='aum-demo8-sample-';
 export const SAMPLE_DATE='2026-11-22';
 export const SAMPLE_PROFILES={dual:{scenario:'normal'},codex:{scenario:'normal'},claude:{scenario:'normal'},low:{scenario:'low'},zero:{scenario:'exhausted'},stale:{scenario:'stale'},partial:{scenario:'normal'},pending:{scenario:'normal'},api:{scenario:'api'},ultra:{scenario:'shortUnlimited'},legacy:{scenario:'normal'}};
@@ -117,20 +117,24 @@ const weeklySamples={codex:[72.4,104.8,0,96.2,181.5,113.6,142.6],claude:[12.5,28
 export function tokenHistory(id,days=30){const week=weeklySamples[id],full=[...Array.from({length:23},(_,i)=>Math.round(week[i%7]*(.6+(i%5)*.12)*10)/10),...week];return full.slice(-days);}
 export function tokenMetrics(id){const history=tokenHistory(id),monthly=history.slice(8).reduce((a,b)=>a+b,0);return {daily:history.at(-2),today:history.at(-1),weekly:history.slice(-7).reduce((a,b)=>a+b,0),monthly,average:monthly/22,lifetime:id==='codex'?4840:620};}
 
-export function observedActivity(codex,claude,ids){
+export function observedActivity(codex,claude,ids,range='week',now=new Date()){
+  const end=now.toISOString().slice(0,10);
+  const start=range==='month'?end.slice(0,7)+'-01':new Date(Date.parse(end+'T00:00:00Z')-6*86400000).toISOString().slice(0,10);
   const events=[];
+  const daily=new Map();
   if(ids.includes('codex')&&/^\d{4}-\d{2}-\d{2}$/.test(codex?.date)&&Array.isArray(codex.days)){
     const month=codex.date.slice(0,7);
     codex.days.forEach((value,index)=>{
-      if(Number.isFinite(value)&&value>=0)events.push({id:'codex',when:month+'-'+String(index+1).padStart(2,'0'),
-        tokens:Math.round(value*1000000),evidence:'daily-local-total'});
+      daily.set(month+'-'+String(index+1).padStart(2,'0'),value);
     });
   }
+  if(ids.includes('codex'))for(const [date,value] of Object.entries(codex?.history??{}))daily.set(date,value);
+  for(const [when,value] of daily)if(/^\d{4}-\d{2}-\d{2}$/.test(when)&&Number.isFinite(value)&&value>=0)events.push({id:'codex',when,tokens:Math.round(value*1000000),evidence:'daily-local-total'});
   if(ids.includes('claude')&&Number.isSafeInteger(claude?.observedAt)&&Number.isSafeInteger(claude.sessionTokens)){
     const observed=new Date(claude.observedAt);
     if(Number.isFinite(+observed))events.push({id:'claude',when:observed.toISOString(),tokens:claude.sessionTokens,evidence:'experimental-request'});
   }
-  return events.sort((a,b)=>b.when.localeCompare(a.when));
+  return events.filter(e=>e.when.slice(0,10)>=start&&e.when.slice(0,10)<=end).sort((a,b)=>b.when.localeCompare(a.when));
 }
 
 const desktopBackupFormat='aum-desktop-settings-v1';
