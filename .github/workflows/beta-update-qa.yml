@@ -16,8 +16,9 @@ jobs:
         run: |
           set -eu
           mkdir packages
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
           for v in 0.16.19-beta.5 0.16.19-beta.6; do
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v" > "$RUNNER_TEMP/release.json"
+            jq -ce --arg tag "v$v" '.[]|select(.tag_name==$tag)' "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/release.json"
             for suffix in Windows-x64-Setup.exe r2-macOS-Apple-Silicon.dmg r2-macOS-Intel.dmg; do
               name="AI-Usage-Monitor-$v-$suffix"
               asset=$(jq -ce --arg n "$name" '.assets[]|select(.name==$n and .state=="uploaded")' "$RUNNER_TEMP/release.json")
