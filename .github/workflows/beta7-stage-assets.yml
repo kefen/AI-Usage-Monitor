@@ -1,0 +1,31 @@
+name: Stage beta.7 verified assets
+on:
+  push:
+    branches: [codex/desktop-stage-beta7-assets]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: beta7-Apple-Silicon
+          run-id: 47784571987
+          github-token: ${{ github.token }}
+          path: accepted
+      - uses: actions/download-artifact@v4
+        with:
+          name: beta7-Intel
+          run-id: 47784571987
+          github-token: ${{ github.token }}
+          path: accepted
+      - name: Verify and stage into draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 test/stage-beta7-assets.py
