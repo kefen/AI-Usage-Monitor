@@ -267,7 +267,11 @@ async function start(){
       lifecycleLog({event:'codex-confirm-result',response:answer.response});
       return answer.response===1;
     }});
-  const embedded=createEmbeddedSidebar({verify:()=>verifyEmbeddedOwner({platform,bundle}),read:async()=>{
+  const embedded=createEmbeddedSidebar({observe:async event=>{
+    const file=join(scratch,'embedded-delivery.jsonl');
+    if((await stat(file).catch(()=>null))?.size>=262144)await rename(file,file+'.1');
+    await appendFile(file,JSON.stringify(event)+'\n',{mode:0o600});
+  },verify:()=>verifyEmbeddedOwner({platform,bundle}),read:async()=>{
     const prefs=win&&!win.isDestroyed()?await win.webContents.executeJavaScript("JSON.parse(localStorage.getItem('aum-dual-v2-preferences')||'{}')"):{};
     const fields=prefs.fields?.codex?.host??['week','reset','daily','average','weekly','monthly','lifetime'];
     const keys=['plan','short','week','reset','renewal','daily','average','weekly','monthly','lifetime','credits','resetCredits'];
@@ -761,6 +765,13 @@ async function start(){
         positionRail(false);
         for(let i=0;i<60&&!oldIndicator.isVisible();i++)await pause(32);
         if(rail.isVisible()||!oldIndicator.isVisible())throw new Error('Sidebar did not collapse: '+side);
+        for(let cycle=0;cycle<3;cycle++){
+          positionRail(true);
+          if(!rail.isVisible()||oldIndicator.isVisible())throw new Error('Sidebar did not expand: '+side);
+          positionRail(false);
+          for(let i=0;i<60&&!oldIndicator.isVisible();i++)await pause(32);
+          if(rail.isVisible()||!oldIndicator.isVisible())throw new Error('Sidebar did not collapse again: '+side);
+        }
         if(side==='bottom'){
           indicator.destroy();
           await pause(100);

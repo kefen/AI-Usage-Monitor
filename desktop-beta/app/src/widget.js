@@ -1,5 +1,5 @@
 (() => {
-  if (window.__localCodexMeter?.version === '0.14.1') return;
+  if (window.__localCodexMeter?.version === '0.14.2') return;
   if (window.__localCodexMeter?.controllerId === 'local-codex-sidebar-meter-v1') window.__localCodexMeter.dispose();
   else if (window.__localCodexMeter) return;
   const id = 'local-codex-sidebar-meter';
@@ -314,9 +314,12 @@
     delete window.__localCodexMeter;
   }
   window.__localCodexMeter = {
-    version:'0.14.1',
+    version:'0.14.2',
     controllerId:'local-codex-sidebar-meter-v1',
     receive(value) { state = value; heartbeat = Date.now(); render(); mount(); },
+    receipt() { return {fetchedAt:state.fetchedAt??null,receivedAt:heartbeat,
+      quotaText:[...section.querySelectorAll('.percent')].map(e=>e.textContent),
+      visibility:document.visibilityState}; },
     dispose,
     refreshLayout:schedule,
     layout() { return {mode:layoutMode,reason:layoutReason}; },

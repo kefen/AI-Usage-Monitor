@@ -16,3 +16,18 @@ test('disabled during pending read cannot remount',async()=>{
  const pending=s.enable();while(!release)await new Promise(r=>setImmediate(r));
  const stop=s.disable();release({buckets:[]});await pending;await stop;assert.equal(painted,false);
 });
+test('delivery evidence advances from 33 to 31 and separates source from renderer receipt',async()=>{
+ const evidence=[];let remaining=33,stamp=100;
+ const s=createEmbeddedSidebar({verify:async()=>true,targets:async()=>[{id:'main'}],
+  read:async()=>({fetchedAt:stamp,buckets:[{windows:[{minutes:10080,remaining}]}],usage:{lifetime:9872626060}}),
+  paint:async(t,state)=>({mounted:true,layout:{mode:'full'},receipt:{fetchedAt:state.fetchedAt,quotaText:[state.buckets[0].windows[0].remaining+'%'],visibility:'hidden'}}),
+  observe:event=>evidence.push(event),remove:async()=>{}});
+ try{
+  await s.enable();remaining=31;stamp=200;await s.tick();
+  assert.deepEqual(evidence.map(e=>e.weeklyRemaining),[33,31]);
+  assert.deepEqual(evidence.map(e=>e.receipt.quotaText),[['33%'],['31%']]);
+  assert.equal(evidence[1].fetchedAt,200);
+  assert.equal(evidence[1].lifetime,9872626060);
+  assert.equal(evidence[1].receipt.visibility,'hidden');
+ }finally{await s.disable();}
+});

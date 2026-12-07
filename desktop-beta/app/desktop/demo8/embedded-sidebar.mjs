@@ -54,7 +54,7 @@ export async function verifyEmbeddedOwner({platform=process.platform,bundle,exec
 }
 export function createEmbeddedSidebar({verify=verifyEmbeddedOwner,targets=()=>listTargets(port),read,
  paint=async(t,s)=>evaluate(t,port,rendererExpression(await widget(),s)),
- remove=t=>evaluate(t,port,"window.__localCodexMeter?.controllerId==='local-codex-sidebar-meter-v1' && window.__localCodexMeter.dispose()"),interval=15000}={}){
+ remove=t=>evaluate(t,port,"window.__localCodexMeter?.controllerId==='local-codex-sidebar-meter-v1' && window.__localCodexMeter.dispose()"),interval=15000,observe=()=>{}}={}){
  let enabled=false,generation=0,pending,timer,owned=[],report={state:'disabled'};
  const status=()=>({...report,enabled});
  async function tick(){
@@ -67,6 +67,11 @@ export function createEmbeddedSidebar({verify=verifyEmbeddedOwner,targets=()=>li
    for(const target of candidates){
     if(!enabled||epoch!==generation)break;
     const result=await paint(target,state??{buckets:[],error:'Waiting for readings'});
+    // Record only meter data, never target URLs or conversation content.
+    try{await observe({at:new Date().toISOString(),fetchedAt:state?.fetchedAt??null,
+     weeklyRemaining:state?.buckets?.flatMap(b=>b.windows??[]).find(w=>w.minutes===10080)?.remaining??null,
+     lifetime:state?.usage?.lifetime??null,mounted:!!result?.mounted,
+     layout:result?.layout??null,receipt:result?.receipt??null});}catch{}
     if(result?.reason==='not-main-shell')continue;
     if(result?.mounted){owned=[target];found=true;report={state:result.layout?.mode==='hidden'?'hidden':'connected',mode:result.layout?.mode??null,reason:result.layout?.reason??null,updatedAt:Date.now()};break;}
    }

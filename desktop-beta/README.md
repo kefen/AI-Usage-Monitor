@@ -1,7 +1,7 @@
 # Desktop embedded sidebar beta
 
 `app/` contains the exact shared application payload staged for the Windows,
-Apple Silicon and Intel installers of 0.16.19-beta.6, plus module regression
+Apple Silicon and Intel installers of 0.16.19-beta.7, plus module regression
 tests. No Electron executable, user profile, authentication data, or live
 readings are included here. The existing stable distribution and update feed
 are unchanged.
