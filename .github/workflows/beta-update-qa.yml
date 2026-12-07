@@ -52,5 +52,17 @@ jobs:
         with:
           name: beta-update-packages
           path: packages
+      - name: Finalize Mac disk images using Apple's native writer
+        if: runner.os == 'macOS'
+        run: |
+          python3 test/native-udif.py "packages/AI-Usage-Monitor-0.16.19-beta.5-${{ matrix.suffix }}"
+          python3 test/native-udif.py "packages/AI-Usage-Monitor-0.16.19-beta.6-${{ matrix.suffix }}"
       - name: In-app download, signature, install, restart, preferences and Mac rollback
         run: node test/beta-upgrade-qa.mjs "packages/AI-Usage-Monitor-0.16.19-beta.6-${{ matrix.suffix }}" "packages/AI-Usage-Monitor-0.16.19-beta.5-${{ matrix.suffix }}"
+      - uses: actions/upload-artifact@v4
+        if: success() && runner.os == 'macOS'
+        with:
+          name: accepted-${{ matrix.os }}
+          path: packages/*-${{ matrix.suffix }}
+          compression-level: 0
+          retention-days: 7
