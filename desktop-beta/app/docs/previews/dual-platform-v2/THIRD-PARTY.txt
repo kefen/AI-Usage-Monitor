@@ -1,0 +1,5 @@
+This local design comparison reuses Lucide, Chart.js, Claude artwork, and the original Codex product icon from ../dual-platform/vendor/. See ../dual-platform/THIRD-PARTY.txt for source and licenses. Provider marks are not modified or claimed as this product's branding.
+
+B version desktop background: Quentin Menini, Unsplash, "A large rocky landscape", https://unsplash.com/photos/a-large-rocky-landscape-oSgtv3c7GFY . Downloaded from the page's Unsplash image source at 1800px for local design review. Unsplash license: https://unsplash.com/license . This photo is only a simulated desktop backdrop, not a claimed system material or native OS screenshot.
+
+All quota and activity readings are synthetic. No credentials or real account records are read. The Claude Code terminal status-line mockup demonstrates the documented host surface, not a verified installed integration. A and B share behavior; only material and backdrop styling differ. Browser blur is not a native Liquid Glass or Mica implementation.
