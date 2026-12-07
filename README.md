@@ -2,7 +2,23 @@
 
 by KEFEN · [简体中文](README.zh-CN.md)
 
-## Current: desktop and web
+## Beta: Codex Embedded Sidebar
+
+[0.16.19-beta.7 for Windows x64, Mac Apple Silicon and Intel](https://github.com/kefen/AI-Usage-Monitor/releases/tag/v0.16.19-beta.7) is a **prerelease**, separate from the stable channel.
+
+The compact sidebar is back **inside the Codex window**, alongside host navigation. It shares genuine weekly quota and token readings with the workbench. It is distinct from the desktop panel that docks to screen edges.
+
+- Entry: **Connections > Codex > Codex embedded sidebar**. First launch defaults to connecting; a manual disable is remembered on subsequent launches.
+- Reuses the daily Codex profile. If a restart is needed, the monitor asks once, starts Codex with a loopback debugging connection on **127.0.0.1:9229**, then reconnects the sidebar. A port owned by another application is not taken over.
+- Unofficial integration, not an official Codex extension. Host updates may affect compatibility. Local debugging is optional and must not be exposed to the network.
+- Claude Code uses **status-line callbacks**, not a sidebar in the Claude desktop app. Existing custom status lines are preserved; connected requires a genuine callback. Missing quotas remain unavailable.
+- Beta.5 and later use **Settings > Check updates** on the independent signed Beta channel. Earlier Betas require one in-place installation. Do not uninstall first.
+
+Beta.7 adds bounded local delivery receipts to distinguish stale accessibility snapshots from actual meter state. Windows source/render receipts matched across 246 samples over more than one hour. Full four-edge visual, zoom/chat-switching and input-occlusion acceptance remains pending. No new Mac UI acceptance is claimed; Mac packages are ad-hoc signed, not Developer ID notarized. [Release notes](desktop-beta/RELEASE.md)
+
+![Windows beta.6 workbench used for the beta.7 diagnostic regression; point-in-time readings](docs/screenshots/workbench-beta6-sync-20261207.png)
+
+## Stable: desktop and web
 
 Desktop 0.16.18 shows the last seven UTC dates in Local Activity, including across month boundaries. Update directly from 0.16.17 in Settings. On macOS a failed launch rolls back to the previous app. [Windows and Mac native acceptance](https://github.com/kefen/AI-Usage-Monitor/actions/runs/46619126368)
 
