@@ -1,4 +1,4 @@
-export const DEMO_VERSION='0.16.19-beta.4';
+export const DEMO_VERSION='0.16.19-beta.5';
 export const SAMPLE_PREFIX='aum-demo8-sample-';
 export const SAMPLE_DATE='2026-11-22';
 export const SAMPLE_PROFILES={dual:{scenario:'normal'},codex:{scenario:'normal'},claude:{scenario:'normal'},low:{scenario:'low'},zero:{scenario:'exhausted'},stale:{scenario:'stale'},partial:{scenario:'normal'},pending:{scenario:'normal'},api:{scenario:'api'},ultra:{scenario:'shortUnlimited'},legacy:{scenario:'normal'}};

@@ -612,14 +612,15 @@ async function checkDesktopUpdates(){
   try{[result]=await Promise.all([window.aumDesktop.checkUpdates().catch(()=>null),busyMinimum()]);}catch{}
   window.removeEventListener('desktop-update-progress',progress);delete state.downloadPercent;
   state.update='unchecked';render();
+  const updateTitle=result?.channel==='beta'?ui('检查 Beta 更新','Check Beta updates','檢查 Beta 更新'):t('checkUpdates');
   if(result?.state==='installing'||result?.state==='deferred')return;
   if(['current','channel-behind','available'].includes(result?.state)){
     const release=result.state==='available';
     const message=release?ui('发现新版本','Update available','發現新版本'):result.state==='current'?ui('已是最新版本','You are up to date','已是最新版本'):ui('签名更新渠道落后于本机，没有可用更新。','The signed update channel is behind your installed version.','簽章更新管道落後於本機，沒有可用更新。');
-    openDialog(t('checkUpdates'),`<p>${message}</p><p>${ui('本机版本','Installed','本機版本')} <strong>${escape(result.current)}</strong></p>${release?'<p>'+ui('签名渠道版本','Signed channel version','簽章管道版本')+' '+escape(result.version)+'</p>':''}`);
+    openDialog(updateTitle,`<p>${message}</p><p>${ui('本机版本','Installed','本機版本')} <strong>${escape(result.current)}</strong></p>${release?'<p>'+ui('签名渠道版本','Signed channel version','簽章管道版本')+' '+escape(result.version)+'</p>':''}`);
   }else{
     const detail=result?.code&&/^E_UPDATE_[A-Z_]+$/.test(result.code)?` <code>${result.code}</code>`:'';
-    openDialog(t('checkUpdates'),`<p>${result?.state==='unsupported'||result?.state==='missing-target'?
+    openDialog(updateTitle,`<p>${result?.state==='unsupported'||result?.state==='missing-target'?
       ui('公开渠道没有适用版本。','No public build for this platform.','公開管道沒有適用版本。'):t('updateError')}${detail}</p>`);
   }
   $('#workflowDialog').dataset.updateResult=result?.state||'error';
