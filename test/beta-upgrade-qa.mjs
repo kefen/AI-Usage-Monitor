@@ -50,7 +50,11 @@ const orig=dialog.showMessageBox.bind(dialog);dialog.showMessageBox=(...args)=>{
   return orig(...args);
 };`);
 if(mac)run('codesign',['--force','--sign','-',root]);
-const session=()=>spawn(exe,['--remote-debugging-port=19276'],{stdio:'ignore'});
+const session=()=>{
+  const log=fs.openSync(path.join(tmp,'application.log'),'a');
+  try{return spawn(exe,['--remote-debugging-port=19276'],{stdio:['ignore',log,log]});}
+  finally{fs.closeSync(log);}
+};
 async function evaluate(expr){
   const pages=await (await fetch('http://127.0.0.1:19276/json/list')).json(),p=pages.find(p=>p.url.startsWith('aum-preview:')&&p.url.includes('frosted.html'));
   if(!p)return null;
@@ -67,7 +71,7 @@ try{
   const old=session();await wait(()=>evaluate("!!document.querySelector('.app-main h1')"));
   assert.equal(await evaluate(`(()=>{const k='${prefs}',p=JSON.parse(localStorage.getItem(k)||'{}');Object.assign(p,{language:'en',glass:{...p.glass,transparency:65}});localStorage.setItem(k,JSON.stringify(p));localStorage.setItem('qa-history','${stamp}');return true})()`),true);
   const before=await evaluate(`JSON.parse(localStorage.getItem('${prefs}'))`);
-  await evaluate("void window.aumDesktop.checkUpdates().then(r=>console.log('check',r));true");
+  await evaluate("void window.aumDesktop.checkUpdates().then(r=>{globalThis.qaUpdateResult=r;console.log('check',r)});true");
   await wait(()=>fs.existsSync(path.join(tmp,'confirmed')));
   const cache=fs.readFileSync(path.join(profile,'desktop-update-cache',mac?'update.dmg':'update.exe'));
   assert.equal(createHash('sha256').update(cache).digest('hex'),digest);assert.equal(downloads,1);
@@ -102,5 +106,15 @@ try{
     await wait(()=>alive(readActive().pid));assert.equal(JSON.parse(fs.readFileSync(pkg)).version,v);
     console.log('Failed candidate restored prior bundle and relaunched it');
   }
+  console.log(JSON.stringify({from,version:v,target,sha256:digest,downloads,settingsPreserved:true,manualOptOutPreserved:true,macRollback:mac?'passed':'not-applicable'}));
+}catch(error){
+  console.error('Update result:',await evaluate('globalThis.qaUpdateResult').catch(()=>null));
+  for(const name of ['application.log']){
+    const log=path.join(tmp,name);if(fs.existsSync(log))console.error(name,fs.readFileSync(log,'utf8').slice(-14000));
+  }
+  if(mac)for(const name of fs.readdirSync(path.dirname(root)).filter(n=>n.startsWith('.aum-update-'))){
+    const log=path.join(path.dirname(root),name,'startup.log');if(fs.existsSync(log))console.error('Candidate startup:',fs.readFileSync(log,'utf8').slice(-6000));
+  }
+  throw error;
 }finally{server.close();server.closeAllConnections();}
 process.exit(0);
