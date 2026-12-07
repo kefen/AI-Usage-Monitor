@@ -8,6 +8,26 @@ by KEFEN · [简体中文](README.zh-CN.md)
 
 The compact sidebar is back **inside the Codex window**, alongside host navigation. It shares genuine weekly quota and token readings with the workbench. It is distinct from the desktop panel that docks to screen edges.
 
+### Sidebar Screenshots / 内嵌侧栏实图
+
+**Codex 内嵌侧栏已回归 Windows 和 Mac Beta：在 Codex 内查看周余、重置时间、额度余额和 Token，无需切回工作台。** [中文功能与开启方法](README.zh-CN.md#sidebar-功能与开启方法)
+
+| Windows embedded sidebar | Mac embedded sidebar |
+| --- | --- |
+| <img src="docs/screenshots/codex-sidebar-windows-beta1.png" alt="Actual Windows embedded sidebar showing quota and Token readings" width="90"> | <img src="docs/screenshots/codex-sidebar-macos-user.png" alt="User-provided Mac embedded sidebar showing 58 percent weekly remaining and 9.9B cumulative Token" width="170"> |
+
+Actual earlier-Beta captures: Windows integration test and user-confirmed Mac display. These are sidebar details, not a floating desktop panel or a mockup. Values are historical, not live or shared between the two captures; these images do not establish beta.7 visual acceptance. Private chats are not published.
+
+### Sidebar Features and Setup
+
+- **Quota at a glance:** plan, weekly remaining with a progress bar, reset date/count and credit balance when provided by the source.
+- **Token counters:** recent/day-average, week, month and cumulative usage when available. Missing readings stay unavailable, not fabricated zeros.
+- **One reading source:** workbench, desktop panel and embedded sidebar reuse the monitor's collected readings.
+- **Persistent choice:** automatically attempts connection on first use; explicitly turning it off keeps it off next launch.
+- **Product controls:** enable/disable, connection detection and display-field configuration live in the monitor, not a separate desktop shortcut.
+
+![Windows Connections page showing the embedded sidebar entry and connected state in an earlier beta.1 integration test](docs/screenshots/codex-sidebar-connections-beta1.png)
+
 - Entry: **Connections > Codex > Codex embedded sidebar**. First launch defaults to connecting; a manual disable is remembered on subsequent launches.
 - Reuses the daily Codex profile. If a restart is needed, the monitor asks once, starts Codex with a loopback debugging connection on **127.0.0.1:9229**, then reconnects the sidebar. A port owned by another application is not taken over.
 - Unofficial integration, not an official Codex extension. Host updates may affect compatibility. Local debugging is optional and must not be exposed to the network.

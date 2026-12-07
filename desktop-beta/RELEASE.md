@@ -2,6 +2,20 @@
 
 This is a prerelease. It does not replace the stable release or stable update feed.
 
+## Codex Sidebar / 内嵌侧栏
+
+Windows 和 Mac 均保留 **Codex 窗口内部**的窄侧栏：查看周余进度、重置日期/次数、额度余额与 Token 统计。入口是「平台与连接 > Codex > Codex 内嵌侧栏」，可启用/关闭、检测连接、配置显示内容。与工作台共用采集结果；首次使用默认尝试连接，手动关闭后记住选择。Claude Code 仍是状态行回调接入，不是 Claude 桌面内嵌侧栏。
+
+| Windows | Mac |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-windows-beta1.png" alt="Windows embedded sidebar" width="90"> | <img src="https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-macos-user.png" alt="Mac embedded sidebar confirmed by user" width="170"> |
+
+Earlier-Beta real screenshots / 此前 Beta 实图：Windows 集成测试、用户提供的 Mac 显示成功截图。数值为各自拍摄时读数，不是 beta.7 全部视觉验收通过的证明。仅展示侧栏局部，不公开聊天内容。
+
+![Embedded sidebar controls in the Windows beta.1 Connections page](https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-connections-beta1.png)
+
+[完整中文功能介绍](https://github.com/kefen/AI-Usage-Monitor/blob/main/README.zh-CN.md#sidebar-功能与开启方法) · [English guide](https://github.com/kefen/AI-Usage-Monitor#sidebar-features-and-setup)
+
 ## Changes
 - Keeps the in-Codex sidebar integrated into Connections. First launch attempts to connect; manual opt-out persists. A necessary restart asks for confirmation and uses loopback-only 127.0.0.1:9229. This is an unofficial integration, not a Codex extension.
 - Adds bounded local delivery receipts (about 256 KiB per rotated file), recording source timestamps, quota/token readings and renderer receipt timestamps/text/visibility. No conversation titles, text or page URLs are logged; logs are not uploaded.
