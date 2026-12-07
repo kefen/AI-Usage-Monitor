@@ -14,8 +14,8 @@ from mac_icons import archive_dmg
 
 label = sys.argv[1]
 bases = {
-    "Apple-Silicon": ("24c75fc4624072f13d99fbd411d94e63539795a2318930ff26fc1d3688b7bf1e", 0x100000c),
-    "Intel": ("eec18ec25e159362ba286399272eaf46602bca037025c07cf4034f5f55bf4a3e", 0x1000007),
+    "Apple-Silicon": ("4476e6faa1976a24649e7b447eb19bf8427bfaef530ebe704a711cabcf2193ac", 0x100000c),
+    "Intel": ("69504efe868e5a0407da28591f5a18ed9ebcdb32bf99504f9bd7b5da8cde680b", 0x1000007),
 }
 expected, cpu = bases[label]
 root = Path(__file__).resolve().parents[1]
