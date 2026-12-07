@@ -1,18 +1,19 @@
-# 0.16.19-beta.5 - Beta channel migration
+# 0.16.19-beta.6 - Independent Beta updates
 
-This is a prerelease. The stable channel is unchanged.
+This is a prerelease. It does not replace the stable release or stable update feed.
 
 ## Changes
-- Beta builds use an independent, signed Beta feed on the `beta-updates` branch. Stable builds keep their existing feed.
-- Windows x64, macOS Apple Silicon and Intel support in-app download, checksum verification, restart and installation.
-- Cross-channel manifests and downgrades are rejected. A Beta feed failure does not fall back to stable.
-- Retains the embedded Codex sidebar, first-launch opt-in default, remembered manual opt-out, real readings and existing Claude status-line preservation.
+- Independent signed Beta channel for Windows x64, macOS Apple Silicon and Intel.
+- In-app download and integrity checks, followed by confirmation to restart and install. No website download detour.
+- Settings and monitoring preferences use the existing profile. Mac retains the previous application until the new workspace acknowledges startup; failed startup restores the previous application.
+- Keeps the embedded Codex sidebar and genuine readings. An explicit sidebar opt-out remains off on the next launch. Existing Claude status lines are not overwritten.
 
-## Migration
-Beta.4 and earlier only read the stable feed. Install this package once over the existing monitor, without uninstalling. Preferences remain in the same profile. Then use Settings > Check updates to receive the next Beta inside the app.
+## Upgrade
+Beta.5 can receive this version directly through Settings > Check updates. Beta.4 and earlier require the one-time Beta.5 channel migration installation, or an in-place installation of this version. Do not uninstall first.
 
-## Acceptance boundaries
-- This is a migration candidate, not a stable release.
-- Daily Windows native update acceptance by the user and Mac daily-account acceptance remain pending.
-- Codex sidebar zoom, chat switching, no-blank and input-occlusion coverage is not fully accepted on both platforms. Claude quota fields without real callbacks remain unavailable.
-- Mac packages are ad-hoc signed, not Developer ID notarized. This release does not claim macOS Gatekeeper notarization.
+## Pending acceptance
+- The user's manual in-app update on the daily Windows installation.
+- Mac daily-account update and real-reading acceptance by the user.
+- Full Codex sidebar zoom, chat-switching, no-blank and input-occlusion acceptance on both platforms.
+- Claude account quota acceptance where the upstream callback does not supply quota data. Missing values are not simulated.
+- Mac packages are ad-hoc signed and not Developer ID notarized.

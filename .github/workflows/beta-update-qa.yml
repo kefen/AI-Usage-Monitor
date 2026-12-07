@@ -1,0 +1,55 @@
+name: Beta update acceptance
+on:
+  push:
+    branches: [codex/desktop-update-beta-channel-qa]
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Draft assets require writer access; no candidate code is run here.
+    steps:
+      - name: Retrieve exact draft packages and verify GitHub digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir packages
+          for v in 0.16.19-beta.5 0.16.19-beta.6; do
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v" > "$RUNNER_TEMP/release.json"
+            for suffix in Windows-x64-Setup.exe r2-macOS-Apple-Silicon.dmg r2-macOS-Intel.dmg; do
+              name="AI-Usage-Monitor-$v-$suffix"
+              asset=$(jq -ce --arg n "$name" '.assets[]|select(.name==$n and .state=="uploaded")' "$RUNNER_TEMP/release.json")
+              gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$(jq -r .id <<< "$asset")" > "packages/$name"
+              test "sha256:$(sha256sum "packages/$name" | cut -d' ' -f1)" = "$(jq -r .digest <<< "$asset")"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beta-update-packages
+          path: packages
+          compression-level: 0
+          retention-days: 3
+  upgrade:
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, suffix: Windows-x64-Setup.exe}
+          - {os: macos-15, suffix: r2-macOS-Apple-Silicon.dmg}
+          - {os: macos-15-intel, suffix: r2-macOS-Intel.dmg}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: beta-update-packages
+          path: packages
+      - name: In-app download, signature, install, restart, preferences and Mac rollback
+        run: node test/beta-upgrade-qa.mjs "packages/AI-Usage-Monitor-0.16.19-beta.6-${{ matrix.suffix }}" "packages/AI-Usage-Monitor-0.16.19-beta.5-${{ matrix.suffix }}"
