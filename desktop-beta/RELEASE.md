@@ -6,13 +6,9 @@ This is a prerelease. It does not replace the stable release or stable update fe
 
 Windows 和 Mac 均保留 **Codex 窗口内部**的窄侧栏：查看周余进度、重置日期/次数、额度余额与 Token 统计。入口是「平台与连接 > Codex > Codex 内嵌侧栏」，可启用/关闭、检测连接、配置显示内容。与工作台共用采集结果；首次使用默认尝试连接，手动关闭后记住选择。Claude Code 仍是状态行回调接入，不是 Claude 桌面内嵌侧栏。
 
-| Windows | Mac |
-| --- | --- |
-| <img src="https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-windows-beta1.png" alt="Windows embedded sidebar" width="90"> | <img src="https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-macos-user.png" alt="Mac embedded sidebar confirmed by user" width="170"> |
+![Sidebar illustration with fictional values / 内嵌侧栏界面示意，数据虚构](https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-illustration.png)
 
-Earlier-Beta real screenshots / 此前 Beta 实图：Windows 集成测试、用户提供的 Mac 显示成功截图。数值为各自拍摄时读数，不是 beta.7 全部视觉验收通过的证明。仅展示侧栏局部，不公开聊天内容。
-
-![Embedded sidebar controls in the Windows beta.1 Connections page](https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-connections-beta1.png)
+AI-generated layout illustration, not a real screenshot or acceptance evidence. All values and conversations are fictional. / AI 生成的布局示意，非程序实拍；数值和会话均为虚构示例，不包含真实账户或聊天数据，不代表视觉验收通过。实际宿主界面随平台和版本而变化。
 
 [完整中文功能介绍](https://github.com/kefen/AI-Usage-Monitor/blob/main/README.zh-CN.md#sidebar-功能与开启方法) · [English guide](https://github.com/kefen/AI-Usage-Monitor#sidebar-features-and-setup)
 
@@ -39,7 +35,7 @@ Codex 内嵌 sidebar 保留在正式产品入口中，与工作台共用真实�
 - Windows: all 80 desktop module regressions passed. The new EXE was installed into an isolated test directory; version and hashes of all four changed production modules matched the staged payload. The installed beta.7 passed the native four-edge lifecycle checks and exited without an error.
 - [Native Mac build run 47784571987](https://github.com/kefen/AI-Usage-Monitor/actions/runs/47784571987): Apple Silicon and Intel each passed 80 module tests, native DMG creation/mounting, architecture checks, strict ad-hoc signature verification, application payload comparison and application/volume Logo checks. This is packaging validation, not UI acceptance.
 - Mac ZIP assets preserve the downloadable DMG file's Finder custom-icon metadata. The mounted disk and installed application also use the product Logo.
-- User-facing workbench screenshots are point-in-time beta.6 diagnostic-test captures, not simulated beta.7 readings. No private conversation screenshots or daily-profile files are included in the release.
+- Public product imagery uses an explicitly labeled illustration with fictional data, not account screenshots or acceptance evidence. No daily-profile files are included in the release.
 
 ## Pending acceptance
 - The user's beta.7 in-app update on the daily Windows installation.

@@ -7,13 +7,11 @@ by KEFEN · [English](README.md)
 
 窄侧栏回到 **Codex 窗口内部**，在聊天导航旁查看真实周余和 Token，与工作台共用读数。它与吸附在屏幕四边的「桌面侧栏」是两个不同功能。
 
-### Sidebar 实际截图
+### Sidebar 界面示意
 
-| Windows 内嵌侧栏 | Mac 内嵌侧栏 |
-| --- | --- |
-| <img src="docs/screenshots/codex-sidebar-windows-beta1.png" alt="Windows 内嵌侧栏实际读数截图" width="90"> | <img src="docs/screenshots/codex-sidebar-macos-user.png" alt="用户实测 Mac 内嵌侧栏，周余 58%，累计 Token 9.9B" width="170"> |
+![内嵌侧栏布局示意，使用虚构用量和示例会话](docs/screenshots/codex-sidebar-illustration.png)
 
-以上是此前 Beta 的真实局部截图：左图来自 Windows 集成测试，右图由用户在 Mac 显示成功后提供。不是桌面浮窗，也不是设计示意图；两张图拍摄时间不同，数值不是实时数据，不代表 beta.7 已完成全部视觉验收。未公开聊天内容。
+以上为 AI 生成的布局示意，并非程序实拍。读数、日期和会话均为虚构示例，不包含真实账户或聊天数据。实际宿主界面随平台和版本而变化；示意图不代表视觉验收通过，也不代表官方集成。
 
 ### Sidebar 功能与开启方法
 
@@ -23,10 +21,6 @@ by KEFEN · [English](README.md)
 - **记住开关选择**：首次使用默认尝试连接；手动关闭后，下次启动保持关闭。
 - **直接在工具内管理**：启用/关闭、检测内嵌连接、配置显示内容，不再依赖单独的桌面启动入口。
 
-下图为此前 Windows beta.1 集成测试的产品入口；用于说明操作位置，不是本轮新增验收截图。
-
-![平台与连接中的 Codex 内嵌侧栏入口，显示已连接](docs/screenshots/codex-sidebar-connections-beta1.png)
-
 - 入口：「平台与连接 > Codex > Codex 内嵌侧栏」。首次启动默认尝试连接；用户手动关闭后，下次启动不会重新开启。
 - 沿用日用 Codex 配置。需要重启时确认一次，再以 **127.0.0.1:9229** 本机调试连接启动并接回侧栏；不抢占其他程序的端口。
 - 属于非官方集成，不是 Codex 官方插件，Codex 更新可能影响兼容性。本机调试连接可选择不开启，不应暴露到外网。
@@ -34,8 +28,6 @@ by KEFEN · [English](README.md)
 - beta.5 及之后通过「设置 > 检查更新」使用独立签名 Beta 通道；更早 Beta 需原位安装一次，请勿先卸载。
 
 beta.7 新增有大小上限的本地投递回执，区分旧检测快照与实际未同步。Windows 日用测试超过一小时，246 条源读数与渲染回执一致。**完整视觉验收仍未完成**：四边灰块/瞬间闪空、全部缩放和切聊天场景、输入框遮挡仍待验收；本版未新增 Mac UI 实测。Mac 包为 ad-hoc 签名，未作 Apple Developer ID 公证。[发布说明与限制](desktop-beta/RELEASE.md)
-
-![Windows beta.6 日用工作台，用于 beta.7 同步诊断回归；数值为截图时读数](docs/screenshots/workbench-beta6-sync-20261207.png)
 
 ## 稳定版本：工作台、桌面侧栏与网页插件
 
@@ -51,12 +43,7 @@ beta.7 新增有大小上限的本地投递回执，区分旧检测快照与实�
 
 桌面端分开显示 Codex 和 Claude Code 的数据。Claude Code 通过状态行回调接入；配置存在不等于已经收到回调，未返回的额度不当作零。Chrome 插件独立运行，只读取当前 ChatGPT 网页给出的用量，折叠时仍显示周余。
 
-![Windows 0.16.13 工作台：按平台对照额度和 Token 趋势](docs/screenshots/workbench-0.16.13.png)
-
 Chrome 0.6.0：同一面板展开与收起。截图是拍摄时的读数，并非实时数据。
-
-![展开的网页读数面板](docs/screenshots/live-0.6.0-expanded.jpg)
-![收起后保留周余](docs/screenshots/live-0.6.0-folded.jpg)
 
 ## 往期版本：工具内显示
 
