@@ -12,9 +12,9 @@ The compact sidebar is back **inside the Codex window**, alongside host navigati
 
 **Codex 内嵌侧栏已回归 Windows 和 Mac Beta：在 Codex 内查看周余、重置时间、额度余额和 Token，无需切回工作台。** [中文功能与开启方法](README.zh-CN.md#sidebar-功能与开启方法)
 
-![Illustrative embedded sidebar with fictional usage values and sample conversations](docs/screenshots/codex-sidebar-illustration.png)
+<img src="docs/screenshots/codex-sidebar-component-example.png" alt="Actual sidebar component rendered with fictional usage values in a sample navigation layout" width="680">
 
-AI-generated layout illustration, not an actual application screenshot. All readings, dates and conversations are fictional examples. Actual host appearance varies by platform and version; this image does not establish visual acceptance or official integration.
+Rendered from the existing sidebar component, preserving its 36px width, typography and metric spacing; shown at 125% scale. All readings and navigation labels are fictional. The surrounding navigation is a layout example, not a live Codex screenshot. This image does not establish visual acceptance or official integration.
 
 ### Sidebar Features and Setup
 

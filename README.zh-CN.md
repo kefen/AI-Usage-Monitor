@@ -9,9 +9,9 @@ by KEFEN · [English](README.md)
 
 ### Sidebar 界面示意
 
-![内嵌侧栏布局示意，使用虚构用量和示例会话](docs/screenshots/codex-sidebar-illustration.png)
+<img src="docs/screenshots/codex-sidebar-component-example.png" alt="实际 Sidebar 组件使用虚构读数渲染，旁边为示例导航" width="680">
 
-以上为 AI 生成的布局示意，并非程序实拍。读数、日期和会话均为虚构示例，不包含真实账户或聊天数据。实际宿主界面随平台和版本而变化；示意图不代表视觉验收通过，也不代表官方集成。
+以上直接使用现有 Sidebar 组件渲染，保留 36px 原始宽度、字体和指标间距，按 125% 比例展示。读数与导航内容均为虚构，周围导航为布局示意，不是日用 Codex 的实拍截图。示意图不代表视觉验收通过，也不代表官方集成。
 
 ### Sidebar 功能与开启方法
 

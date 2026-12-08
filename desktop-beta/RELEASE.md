@@ -6,9 +6,9 @@ This is a prerelease. It does not replace the stable release or stable update fe
 
 Windows 和 Mac 均保留 **Codex 窗口内部**的窄侧栏：查看周余进度、重置日期/次数、额度余额与 Token 统计。入口是「平台与连接 > Codex > Codex 内嵌侧栏」，可启用/关闭、检测连接、配置显示内容。与工作台共用采集结果；首次使用默认尝试连接，手动关闭后记住选择。Claude Code 仍是状态行回调接入，不是 Claude 桌面内嵌侧栏。
 
-![Sidebar illustration with fictional values / 内嵌侧栏界面示意，数据虚构](https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-illustration.png)
+<img src="https://raw.githubusercontent.com/kefen/AI-Usage-Monitor/main/docs/screenshots/codex-sidebar-component-example.png" alt="Existing sidebar component with fictional values / 现有侧栏组件，数据虚构" width="680">
 
-AI-generated layout illustration, not a real screenshot or acceptance evidence. All values and conversations are fictional. / AI 生成的布局示意，非程序实拍；数值和会话均为虚构示例，不包含真实账户或聊天数据，不代表视觉验收通过。实际宿主界面随平台和版本而变化。
+Rendered from the existing sidebar component at 125% scale, with fictional values and sample navigation. Not a live host screenshot or acceptance evidence. / 直接使用现有侧栏组件渲染，保留原始宽度、字体和间距，按 125% 比例展示；数据与导航均为虚构，不是日用宿主实拍，也不代表视觉验收通过。
 
 [完整中文功能介绍](https://github.com/kefen/AI-Usage-Monitor/blob/main/README.zh-CN.md#sidebar-功能与开启方法) · [English guide](https://github.com/kefen/AI-Usage-Monitor#sidebar-features-and-setup)
 
