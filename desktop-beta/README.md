@@ -1,21 +1,5 @@
-# Desktop embedded sidebar beta
+# AI Usage Monitor · desktop beta.8
 
-`app/` contains the exact shared application payload staged for the Windows,
-Apple Silicon and Intel installers of 0.16.19-beta.7, plus module regression
-tests. No Electron executable, user profile, authentication data, or live
-readings are included here. The existing stable distribution and update feed
-are unchanged.
+The shared Windows and macOS Electron payload is in `app/`. Module tests are included for source verification but excluded from installation. No Electron binary, user profile, authentication data or live readings are included here.
 
-Run the module regressions with Node.js:
-
-```sh
-node --test desktop-beta/app/desktop/demo8/*.test.mjs
-```
-
-The `app` tree is an Electron resources/app payload, not a standalone native
-installer. Native packaging additionally requires the matching Electron
-distribution, platform packaging tools and icons. Do not use this snapshot to
-overwrite a running application.
-
-See [release notes](RELEASE.md) for first-launch behavior, local-debugging
-requirements and validation limitations.
+Run `node --test "desktop-beta/app/desktop/demo8/*.test.mjs"` from the repository root with Node 24. This is not a standalone installer. See [release notes](RELEASE.md) for desktop sidebar changes and verification limits.

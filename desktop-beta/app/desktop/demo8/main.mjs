@@ -2,17 +2,15 @@ import {app,BrowserWindow,protocol,Menu,nativeTheme,systemPreferences,screen,ipc
 import {appendFile,lstat,mkdir,readFile,rename,stat,writeFile} from 'node:fs/promises';
 import {appendFileSync,mkdirSync,mkdtempSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir,release} from 'node:os';
-import {basename,dirname,extname,isAbsolute,join,resolve} from 'node:path';
+import {extname,isAbsolute,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {setTimeout as pause} from 'node:timers/promises';
 import {demoUrl,resolveAsset,windowMaterial,compositionCheck,profileName,version} from './contract.mjs';
 import {desktopActionAllowed,openCodex} from './actions.mjs';
 import {loadCollectorSource,storeCollectorSource} from './source-config.mjs';
-import {syncSidebarFields} from './sidebar-display.mjs';
 import {edges,nearestEdge,dockBounds,contains,liveWindow,dockVisible} from './dock.mjs';
 import {trackWorkspaceDock} from './mac-dock-visibility.mjs';
-import {embeddedPreference} from './embedded-preference.mjs';
 
 const captureArg = process.argv.find(arg => arg.startsWith('--capture-dir='));
 const captureDir = captureArg ? resolve(captureArg.slice('--capture-dir='.length)) : null;
@@ -245,53 +243,10 @@ async function start(){
   const usage=usageModule?.readDesktopUsage;
   const nativeFeed=installedShell&&profile&&!usageTest&&!settingsTest&&!dataTest&&!updateTest&&!trayTest&&!legacyArg;
   const nativeCodex=nativeFeed?await import('./local-codex.mjs'):null;
-  const sidebarProfile=join(scratch,'sidebar-source');
-  let sidebarRoot=usageSource||await loadCollectorSource(sidebarProfile)||(platform==='darwin'?join(app.getPath('home'),'Library/Application Support/CodexSidebarMeter/.runtime'):
-    join(app.getPath('documents'),'Codex/Apps/CodexSidebarMeter/.runtime'));
-  let pendingSidebarWrite=Promise.resolve();
   const bundleFile=join(scratch,'codex-bundle.json');
   let bundle=null;
   if(platform==='darwin')try{const path=JSON.parse(readFileSync(bundleFile));if(typeof path==='string'&&isAbsolute(path)&&path.endsWith('.app'))bundle=path;}catch{}
   const directCodex=nativeCodex?.localCodexReader({options:()=>({bundle})});
-  const embeddedFile=join(scratch,'embedded-sidebar.json');
-  const {createEmbeddedSidebar,verifyEmbeddedOwner}=await import('./embedded-sidebar.mjs');
-  const {nativeCodexStarter}=await import('./codex-start.mjs');
-  let embeddedStartReport=null;
-  const embeddedStarter=nativeCodexStarter({platform,bundle:()=>bundle,
-    verify:()=>verifyEmbeddedOwner({platform,bundle}),logPath:join(scratch,'codex-embedded-start.log'),
-    confirm:async()=>{
-      lifecycleLog({event:'codex-confirm-shown'});
-      const answer=await dialog.showMessageBox(win,{type:'warning',buttons:['取消','已保存，重启并接入'],defaultId:0,cancelId:0,
-        title:'重启 Codex 并启用侧栏',message:'需要重启日用 Codex，开启本机连接。',
-        detail:'请先保存草稿并停止其他聊天中正在运行的任务。确认后会退出已核验的 Codex，按原日用配置启动并自动接回侧栏。设置和已保存聊天不作修改；未保存内容可能丢失，当前对话会暂时中断。不会创建独立配置。'});
-      lifecycleLog({event:'codex-confirm-result',response:answer.response});
-      return answer.response===1;
-    }});
-  const embedded=createEmbeddedSidebar({observe:async event=>{
-    const file=join(scratch,'embedded-delivery.jsonl');
-    if((await stat(file).catch(()=>null))?.size>=262144)await rename(file,file+'.1');
-    await appendFile(file,JSON.stringify(event)+'\n',{mode:0o600});
-  },verify:()=>verifyEmbeddedOwner({platform,bundle}),read:async()=>{
-    const prefs=win&&!win.isDestroyed()?await win.webContents.executeJavaScript("JSON.parse(localStorage.getItem('aum-dual-v2-preferences')||'{}')"):{};
-    const fields=prefs.fields?.codex?.host??['week','reset','daily','average','weekly','monthly','lifetime'];
-    const keys=['plan','short','week','reset','renewal','daily','average','weekly','monthly','lifetime','credits','resetCredits'];
-    const visible=Object.fromEntries(keys.map(k=>[k,prefs.platforms?.codex!==false&&fields.includes(k)]));
-    if(prefs.platforms?.codex===false||prefs.directCodex===false)return {visible:Object.fromEntries(keys.map(k=>[k,false])),buckets:[],usage:{}};
-    await directCodex?.();
-    return {...directCodex?.sidebarPeek(),visible,language:prefs.language==='en'?'en':prefs.language==='zh-TW'?'zh-TW':'zh-CN'};
-  }});
-  const embeddedChoice=embeddedPreference({file:embeddedFile,ensure:()=>embeddedStarter.ensure(),
-    enable:()=>embedded.enable(),disable:()=>embedded.disable()});
-  const rememberEmbeddedReport=report=>{
-    embeddedStartReport=report.enabled||report.state==='disabled'?null:report;
-    return report;
-  };
-  let embeddedQuit=false;
-  app.on('before-quit',event=>{
-    if(!embedded.status().enabled||embeddedQuit)return;
-    event.preventDefault();embeddedQuit=true;
-    void embedded.disable().finally(()=>app.quit());
-  });
   const claudeHome=isAbsolute(process.env.CLAUDE_CONFIG_DIR||'')?process.env.CLAUDE_CONFIG_DIR:join(app.getPath('home'),'.claude');
   const claudeSettings=join(profile==='local'?claudeHome:join(scratch,'claude-config'),'settings.json');
   const exists=async path=>Boolean(await stat(path).catch(()=>null));
@@ -535,31 +490,6 @@ async function start(){
     if(!profile||!from||event.sender!==surface.webContents||
        !desktopActionAllowed(from.url,from===surface.webContents.mainFrame,action))return false;
     if(action==='copy-claude'){clipboard.writeText('claude');return true;}
-    if(action==='embedded-sidebar'){
-      if(!nativeFeed||isPanel)return {state:'unavailable',enabled:false};
-      if(value===undefined)return embeddedStartReport??embedded.status();
-      if(typeof value!=='boolean')return false;
-      lifecycleLog({event:'embedded-request',enabled:value});
-      return rememberEmbeddedReport(await embeddedChoice.set(value));
-    }
-    if(['check-codex-sidebar','sync-sidebar-fields','choose-sidebar-settings'].includes(action)){
-      if(!nativeFeed||isPanel||(!usageSource&&profile!=='local'))return false;
-      if(action==='choose-sidebar-settings'){
-        const pick=await dialog.showOpenDialog(surface,{properties:['openFile'],filters:[{name:'display.json',extensions:['json']}]});
-        if(pick.canceled)return 'cancelled';
-        const file=pick.filePaths[0];
-        if(!file||basename(file)!=='display.json'||!(await lstat(file)).isFile())return 'invalid';
-        await mkdir(sidebarProfile,{recursive:true});
-        const selected=await storeCollectorSource(sidebarProfile,dirname(file));
-        if(!selected)return 'invalid';
-        sidebarRoot=selected;
-        return 'selected';
-      }
-      if(action==='check-codex-sidebar')return {...await usageModule.inspectCodexSidebar(sidebarRoot,null),path:join(sidebarRoot,'status.json')};
-      const root=sidebarRoot;
-      pendingSidebarWrite=pendingSidebarWrite.catch(()=>null).then(()=>syncSidebarFields(root,value));
-      return pendingSidebarWrite;
-    }
     if(action==='show-codex-panel'){
       return nativeFeed&&!isPanel&&showCodexPanel();
     }
@@ -982,7 +912,6 @@ async function start(){
   if(!captureDir){
     const upgrade=platform==='darwin'&&process.argv.find(a=>a.startsWith('--aum-upgrade='));
     await open(workspace,upgrade?{mode:'workspace'}:{boot:'1'});if(!rail)win.show();
-    if(nativeFeed)void embeddedChoice.boot().then(rememberEmbeddedReport);
     if(upgrade){
       const {acknowledgeMacWorkspace}=await import('./workspace-ack.mjs');
       await acknowledgeMacWorkspace(upgrade,win,version);

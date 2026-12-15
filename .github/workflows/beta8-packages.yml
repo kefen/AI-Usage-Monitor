@@ -1,7 +1,7 @@
-name: Beta 7 native Mac packages
+name: Beta 8 native Mac packages
 on:
   push:
-    branches: [codex/desktop-update-beta7]
+    branches: [codex/desktop-update-beta8]
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
         run: python3 test/build-beta-mac.py '${{ matrix.label }}'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: beta7-${{ matrix.label }}
-          path: dist/beta7/*
+          name: beta8-${{ matrix.label }}
+          path: dist/beta8/*
           compression-level: 0
           retention-days: 14

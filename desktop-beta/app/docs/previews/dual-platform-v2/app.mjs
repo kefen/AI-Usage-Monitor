@@ -1,6 +1,6 @@
 import {FIELD_CATALOG,createPrefs,enabledIds,resolveLocale,renewalDate,readings,pace,tokenHistory,tokenMetrics as sampleTokenMetrics,observedActivity,desktopBackup,restoreDesktopBackup,desktopDiagnostics,validPlanChronology,segmentFills,DEMO_VERSION,samplePrefs,SAMPLE_PROFILES,SAMPLE_PREFIX,SAMPLE_DATE,SCENARIOS,PLAN_CHOICES,planModes} from './model.mjs';
 import {translator} from './i18n.mjs';
-import {sidebarReportState,SIDEBAR_REPORT_LIFETIME_MS} from './model.mjs';
+
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const route=new URLSearchParams(location.search);
@@ -20,7 +20,7 @@ let saved,setupResult;try{saved=JSON.parse(localStorage.getItem(key));}catch{}
 try{setupResult=JSON.parse(sessionStorage.getItem('aum-setup-result'));}catch{}
 let prefs=sampleId?samplePrefs(sampleId,saved):createPrefs(saved),locale,t,chart,toastTimer,tipTarget,renderedContext,pendingNav,pendingRestore,modalAction;
 let copyReceipt,saveProblem=false,planError='';
-let previousHostFields=new Set(prefs.fields.codex.host),sidebarReport=null,sidebarExpiry,sidebarMessage='';
+
 if(!saved){for(const id of ['codex','claude'])for(const scope of ['quick','workspace'])prefs.fields[id][scope]=[...FIELD_CATALOG[id]];}
 if(sampleId){try{const visual=JSON.parse(localStorage.getItem('aum-d06-material'));if(visual)prefs=createPrefs({...prefs,...visual});}catch{}}
 const state={page:'overview',os:'win',mode:'workspace',provider:'codex',surface:'quick',filter:'all',scenario:sampleId?SAMPLE_PROFILES[sampleId].scenario:'normal',pinLocked:route.get('locked')==='1',period:7,trend:'daily',settingsTab:'prefs',previewOpen:false,drafts:structuredClone(prefs.plans),dirty:{codex:false,claude:false}};
@@ -67,12 +67,6 @@ function persist(){
   try{localStorage.setItem(key,JSON.stringify(prefs));}
   catch{saveProblem=true;toast(t('saveFailed'));return false;}
   saveProblem=false;
-  if(false){
-    const next=new Set(prefs.fields.codex.host);
-    const changes=Object.fromEntries(FIELD_CATALOG.codex.filter(k=>next.has(k)!==previousHostFields.has(k)).map(k=>[k,next.has(k)]));
-    previousHostFields=next;
-    if(Object.keys(changes).length)void sendSidebarFields(changes);
-  }
   if(sampleId){try{localStorage.setItem('aum-d06-material',JSON.stringify({theme:prefs.theme,language:prefs.language,reduceTransparency:prefs.reduceTransparency,glass:prefs.glass}));}catch{}}
   return true;
 }
@@ -295,57 +289,6 @@ function claudeHost(){
 }
 function surfaceTitle(){
   return scopeLabel(state.surface,state.provider,true);
-}
-function codexSidebarControl(){
-  if(!nativeFeed||!prefs.platforms.codex)return '';
-  const sidebarState=sidebarReportState(sidebarReport);
-  const messages={
-    attached:ui('采集器报告：侧栏已挂载','Collector reports sidebar mounted','採集器回報：側欄已掛載'),
-    'quota-unavailable':ui('侧栏已挂载，暂无额度','Mounted; quota unavailable','側欄已掛載，暫無額度'),
-    stale:ui('报告已过期，无法确认侧栏可见','Report expired; visibility unknown','報告已過期，無法確認側欄可見'),
-    stopped:ui('侧栏采集器已停止','Sidebar collector stopped','側欄採集器已停止'),
-    'no-report':ui('未找到侧栏运行报告','No sidebar report found','找不到側欄執行報告'),
-    'sidebar-missing':({
-      'limited-space':ui('侧栏空间不足，请加宽 Codex 窗口后再检测','Not enough room. Widen the Codex window and check again.','側欄空間不足，請加寬 Codex 視窗後再檢測'),
-      disabled:ui('采集器报告：侧栏显示已关闭','Collector reports sidebar display is disabled','採集器回報：側欄顯示已關閉'),
-      'official-controls-priority':ui('当前空间已留给 Codex 自带控件','Space is reserved for Codex controls','目前空間已留給 Codex 內建控制項'),
-      'sidebar-unrecognized':ui('采集器未识别当前 Codex 的侧栏布局','Collector did not recognize the current Codex sidebar layout','採集器未辨識目前 Codex 的側欄版面')
-    })[sidebarReport?.reason]||ui('采集器未找到 Codex 侧栏','Collector could not find the Codex sidebar','採集器找不到 Codex 側欄'),
-    waiting:ui('正在等待 Codex 窗口','Waiting for Codex window','正在等待 Codex 視窗')
-  };
-  const status=sidebarState?(messages[sidebarState]||ui('未能验证侧栏状态','Sidebar status unverified','無法驗證側欄狀態')):ui('Codex 工具内侧栏','Codex in-app sidebar','Codex 工具內側欄');
-  return `<div class="codex-sidebar-check"><output aria-live="polite">${escape(status)}</output>${button('checkCodexSidebar',ui('检测侧栏','Check sidebar','檢測側欄'),'refresh-cw')}${button('applyCodexSidebar',ui('同步显示项','Sync fields','同步顯示項'),'list-checks')}${button('chooseSidebarSettings',ui('选择侧栏配置','Choose sidebar settings','選擇側欄設定'),'folder-open','text-button')}<output class="integration-repair" aria-live="polite">${escape(sidebarMessage)}</output></div>`;
-}
-async function refreshSidebarReport(){
-  try{sidebarReport=await window.aumDesktop.checkCodexSidebar()||{state:'error'};}
-  catch{sidebarReport={state:'error'};}
-  sidebarMessage=sidebarReport.path||'';
-  clearTimeout(sidebarExpiry);
-  const until=sidebarReport.updatedAt+SIDEBAR_REPORT_LIFETIME_MS+1-Date.now();
-  if(until>0&&until<=SIDEBAR_REPORT_LIFETIME_MS+1)sidebarExpiry=setTimeout(()=>{
-    if($('.codex-sidebar-check'))render();
-  },until);
-  render();
-}
-async function sendSidebarFields(changes){
-  let result;
-  try{result=await window.aumDesktop.syncSidebarFields(changes);}catch{}
-  sidebarMessage=result==='saved'?ui('已写入侧栏配置。','Sidebar settings saved.','已寫入側欄設定。'):
-    result==='not-found'?ui('未找到旧侧栏的 display.json，未写入。','Existing sidebar display.json not found; nothing written.','找不到舊側欄的 display.json，未寫入。'):
-    ui('侧栏配置未更新，请检查文件格式和写入权限。','Sidebar settings unchanged. Check the file format and permissions.','側欄設定未更新，請檢查檔案格式與權限。');
-  const out=$('.codex-sidebar-check .integration-repair[aria-live]');
-  if(out)out.textContent=sidebarMessage;
-  else if(result!=='saved')toast(sidebarMessage);
-}
-function codexQuickControl(){
-  if(!nativeFeed||!prefs.platforms.codex)return '';
-  const label=ui('打开 Codex 小窗','Open Codex quick view','開啟 Codex 小窗');
-  return `<button class="icon-button" data-action="showCodexPanel" title="${label}" aria-label="${label}">${icon('picture-in-picture-2')}</button>`;
-}
-function previewCodexSidebar(){
-  openDialog(ui('Codex 工具内侧栏预览','Codex in-app sidebar preview','Codex 工具內側欄預覽'),
-    `<div class="tool-inspection"><p class="sidebar-preview-note">${ui('布局预览，不会修改 Codex 或在其中启用侧栏。','Layout preview only. No changes are made to Codex.','版面預覽，不會修改 Codex 或在其中啟用側欄。')}</p>${codexHost()}</div>`);
-  $('#workflowDialog').dataset.kind='tool';
 }
 function codexLaunchLabel(result){
   if(result?.state==='requested')return ui('已发送打开请求','Open request sent','已傳送開啟請求');
@@ -658,23 +601,6 @@ document.addEventListener('click',async e=>{
     case 'lockPin':state.pinLocked=!state.pinLocked;render();break;
     case 'unpin':state.mode='quick';state.pinLocked=false;render();if(independentPanel)await window.aumDesktop.panelPin(false);break;
     case 'previewCodexSidebar':await openDesktopRail();break;
-    case 'applyCodexSidebar':{
-      target.disabled=true;
-      try{await sendSidebarFields(Object.fromEntries(FIELD_CATALOG.codex.map(k=>[k,prefs.fields.codex.host.includes(k)])));}finally{target.disabled=false;}
-      break;
-    }
-    case 'checkCodexSidebar':{
-      target.disabled=true;
-      await refreshSidebarReport();break;
-    }
-    case 'chooseSidebarSettings':{
-      try{
-        const result=await window.aumDesktop.chooseSidebarSettings();
-        if(result==='selected')await refreshSidebarReport();
-        else if(result!=='cancelled')toast(ui('请选择采集目录中的 display.json','Select display.json from the collector folder','請選擇採集目錄中的 display.json'));
-      }catch{toast(t('saveFailed'));}
-      break;
-    }
     case 'inspectTool':
       if(nativeFeed&&state.provider==='codex'){await openDesktopRail();break;}
       openDialog(nativeFeed?surfaceTitle()+' · '+ui('显示预览','Display preview','顯示預覽'):surfaceTitle(),`<div class="tool-inspection">${state.provider==='codex'?codexHost():claudeHost()}</div>`);
@@ -991,15 +917,13 @@ if(route.has('desktopRail')){window.aumDesktop.onDock(({edge,expanded,locked,abo
 if(!route.has('desktopRail')&&nativeFeed)window.aumDesktop.onDock(async e=>{if(e.workspaceReturned){await refreshUsage();render();}});
 
 // Shared renderer integration, appended by stage-desktop.cjs.
-let embeddedReport={state:'disabled',enabled:false},embeddedBusy=false;
-function embeddedLabel(){return ({disabled:'未启用',connected:'已连接',hidden:'已连接 · 当前布局收起','connection-required':'未能核验内嵌连接，请检查所选应用与监听进程','waiting-for-window':'等待 Codex 窗口','connection-error':'连接失败，请重新检测','preference-error':'内嵌偏好无法读取或保存，已停止自动接入','port-conflict':'9229 已被占用，但归属未通过核验；未改动 Codex','launch-failed':'启动失败，详情已记录到本机日志','launch-timeout':'启动后未连通，请重试；详情已记入日志','exit-timeout':'Codex 尚未退出，未启动第二个实例','instance-changed':'Codex 实例发生变化，请重新启用',unavailable:'当前环境不支持接入'})[embeddedReport.state]||'尚未检测';}
 function integratedConnections(){
  const id=state.provider,c=id==='codex',active=prefs.platforms[id];
  const status=!active?t('disabled'):c?connectionLabel(id):localClaude?.observedAt?'已连接':integrationResult('claude');
  const row=scope=>`<div class="connection-location"><div>${icon(scope==='workspace'?'panels-top-left':'panel-right')}<strong>${t(scope==='workspace'?'workspaceScope':'quickScope')}</strong></div><span>${prefs.fields[id][scope].length} / ${FIELD_CATALOG[id].length}</span><button class="icon-button" data-configure-provider="${id}" data-scope="${scope}" aria-label="${names[id]} ${t('configure')} ${scope}" title="${t('configure')}">${icon('sliders-horizontal')}</button></div>`;
  return `<div class="provider-tabs connection-tabs" role="tablist" aria-label="平台">${['codex','claude'].map(p=>`<button role="tab" aria-selected="${id===p}" data-connection-platform="${p}">${brand(p)}${names[p]}</button>`).join('')}</div><section class="integrated-connection"><header><h2>${names[id]}</h2><output aria-live="polite">${escape(status)}</output><div class="monitor-control"><span>${t('enable')}</span>${check('enable-'+id,active,names[id]+' '+t('enable'),`data-enable="${id}"`)}</div></header>
- <div class="connection-columns"><section><h3>数据接入</h3><strong>${c?'Codex 本机账户':'Claude Code 官方状态行'}</strong><p>${c?'只读采集额度与 Token；与内嵌侧栏共用读取结果。':'配置就绪后仍需收到真实回调，才显示已连接。'}</p><div class="platform-actions">${active?(c?button('toggleNativeCodex',prefs.directCodex?'暂停读取':'连接读取','plug'):button('claudeStatusline','接入 Claude Code','plug')):''}${c&&active?button('refresh','检测读数','activity'):''}${c&&state.os==='mac'?button('chooseCodexBundle','选择 Codex 应用','folder-open'):''}</div>${!c?sidebarCheck(id):''}<dl class="source-detail">${accessChoice(id)}</dl></section>
- <section><h3>显示位置</h3>${row('workspace')}${row('quick')}${c?`<div class="connection-location"><div>${icon('panel-left')}<strong>Codex 内嵌侧栏</strong></div><button data-embedded-toggle ${embeddedBusy||!active?'disabled':''}>${icon(embeddedReport.enabled?'unplug':'plug')}${embeddedBusy?'处理中…':embeddedReport.enabled?'关闭':'启用'}</button></div><output class="embedded-status" role="status">${embeddedBusy?'正在检查 Codex 与本机连接…':escape(embeddedLabel())}</output><p>使用日用配置。需要重启时先确认，随后自动接回侧栏。</p><div class="platform-actions"><button data-embedded-check>${icon('activity')}检测内嵌连接</button><button class="text-button" data-configure-provider="codex" data-scope="host">${icon('sliders-horizontal')}${t('configure')}</button></div>`:'<div class="connection-location"><div><strong>Claude Code 工具内显示</strong></div><span>待适配</span></div><p>状态行当前仅回传读数。已有自定义命令保留，不自动替换。</p>'}</section></div></section>`;
+ <div class="connection-columns"><section><h3>数据接入</h3><strong>${c?'Codex 本机账户':'Claude Code 官方状态行'}</strong><p>${c?'只读采集额度与 Token，工作台与桌面侧栏共用读数。':'保留已有自定义状态行，收到真实回调后才显示已连接。'}</p><div class="platform-actions">${active?(c?button('toggleNativeCodex',prefs.directCodex?'暂停读取':'连接读取','plug'):button('claudeStatusline','接入 Claude Code','plug')):''}${c&&active?button('refresh','检测读数','activity'):''}${c&&state.os==='mac'?button('chooseCodexBundle','选择 Codex 应用','folder-open'):''}</div>${!c?sidebarCheck(id):''}<dl class="source-detail">${accessChoice(id)}</dl></section>
+ <section><h3>显示位置</h3>${row('workspace')}${row('quick')}</section></div></section>`;
 }
 pages.sources=integratedConnections;
 document.addEventListener('keydown',event=>{
@@ -1007,27 +931,8 @@ document.addEventListener('keydown',event=>{
  event.preventDefault();state.provider=event.key==='Home'?'codex':event.key==='End'?'claude':state.provider==='codex'?'claude':'codex';render();
  document.querySelector(`[data-connection-platform="${state.provider}"]`)?.focus();
 });
-document.addEventListener('click',async event=>{
- const fields=event.target.closest('[data-configure-provider="codex"][data-scope="host"]');
- if(fields){event.stopImmediatePropagation();openDialog('Codex 内嵌侧栏',`<div class="field-options">${FIELD_CATALOG.codex.map(f=>`<label class="field-choice"><input type="checkbox" data-embedded-field="${f}" ${prefs.fields.codex.host.includes(f)?'checked':''}><span>${fieldLabel('codex',f)}</span></label>`).join('')}</div>`);return;}
+document.addEventListener('click',event=>{
  const tab=event.target.closest('[data-connection-platform]');
- if(tab){event.stopImmediatePropagation();state.provider=tab.dataset.connectionPlatform;render();return;}
- const toggle=event.target.closest('[data-embedded-toggle]'),check=event.target.closest('[data-embedded-check]');
- if(!toggle&&!check)return;event.stopImmediatePropagation();
- if(embeddedBusy||!window.aumDesktop?.embeddedSidebar)return;
- embeddedBusy=true;render();
- try{embeddedReport=await window.aumDesktop.embeddedSidebar(toggle?!embeddedReport.enabled:undefined)||{state:'connection-error',enabled:false};}
- catch{embeddedReport={state:'connection-error',enabled:false};}
- finally{embeddedBusy=false;render();}
+ if(tab){event.stopImmediatePropagation();state.provider=tab.dataset.connectionPlatform;render();}
 },true);
-document.addEventListener('change',event=>{
- const el=event.target;if(!el.dataset.embeddedField)return;
- const selected=new Set(prefs.fields.codex.host);
- if(el.checked)selected.add(el.dataset.embeddedField);else selected.delete(el.dataset.embeddedField);
- prefs.fields.codex.host=FIELD_CATALOG.codex.filter(f=>selected.has(f));persist();
-},true);
-if(nativeFeed&&window.aumDesktop?.embeddedSidebar){
- const update=async()=>{if(embeddedBusy)return;try{embeddedReport=await window.aumDesktop.embeddedSidebar();if(state.page==='sources')render();}catch{}};
- void update();setInterval(()=>{if(state.page==='sources'&&!document.hidden&&!$('dialog[open]'))void update();},15000);
-}
 render();

@@ -1,30 +1,20 @@
-# 0.16.19-beta.7 - Embedded sidebar delivery diagnostics
+# 0.16.19-beta.8 · 保留桌面侧栏，移除 Codex 内嵌侧栏
 
-This is a prerelease. It does not replace the stable release or stable update feed.
+Windows x64 / macOS Apple Silicon / macOS Intel · **预发布版**。稳定版和稳定更新通道不变。
 
-## Changes
-- Keeps the in-Codex sidebar integrated into Connections. First launch attempts to connect; manual opt-out persists. A necessary restart asks for confirmation and uses loopback-only 127.0.0.1:9229. This is an unofficial integration, not a Codex extension.
-- Adds bounded local delivery receipts (about 256 KiB per rotated file), recording source timestamps, quota/token readings and renderer receipt timestamps/text/visibility. No conversation titles, text or page URLs are logged; logs are not uploaded.
-- Distinguishes stale accessibility snapshots from actual delivery state. This investigation did not establish permanent data loss, so the release does not claim to fix proven missing transport updates.
-- Windows daily beta.6 with these diagnostics: 246 source/render receipts matched over more than an hour, including hidden-window observations. Live remaining quota advanced from 27% to 24%; these values are not bundled sample data.
-- Four-edge native lifecycle checks exercised three expand/collapse cycles per edge. This does not establish compositor/visual correctness. Both Mac packages use the same application payload; no new Mac daily-use or UI acceptance is claimed.
-- Independent signed Beta channel for Windows x64, macOS Apple Silicon and Intel.
-- In-app download and integrity checks, followed by confirmation to restart and install. No website download detour.
-- Settings and monitoring preferences use the existing profile. Mac retains the previous application until the new workspace acknowledges startup; failed startup restores the previous application.
-- Keeps the embedded Codex sidebar and genuine readings. An explicit sidebar opt-out remains off on the next launch. Existing Claude status lines are not overwritten.
+- 取消依赖 Codex 窗口布局的内嵌侧栏，移除启用、检测、自动接入和为接入而重启 Codex 的流程。监控器不再为此打开或连接 9229 端口。
+- 保留工作台、独立桌面侧栏、四边收起展开，以及 Codex 额度与 Token 只读采集。两处共用读数，不再维护单独的内嵌投递缓存。
+- 保留 Claude Code 状态行接入，不替换已有自定义命令。未返回的额度不模拟。Antigravity 与新版首页仍在实验阶段，不包含在本版中。
+- 沿用原监控器配置目录。旧内嵌偏好不再生效，不删除旧文件，不会主动退出已运行的 Codex。若此前已通过调试模式启动 Codex，升级监控器不会关闭已打开的端口，可在任务完成后自行正常退出并重新打开 Codex。
 
-## Upgrade
-Beta.5 and Beta.6 can receive this version through Settings > Check updates. Beta.4 and earlier require one in-place installation. Do not uninstall first. Publishing does not replace the user's daily beta.6 installation automatically.
+## 安装与验证
 
-## 中文摘要
-Codex 内嵌 sidebar 保留在正式产品入口中，与工作台共用真实读数；新增本地投递回执帮助区分检测旧状态与实际不同步。Claude Code 已有自定义状态行不覆盖，真实回调后才显示已连接，未返回的额度不模拟。Windows 和两个架构的 Mac 安装包均为 Beta，稳定通道不变。
+使用 Beta 通道的版本（beta.5 起）可在签名清单同步后从「设置 → 检查更新」升级。更早的 Beta 请直接覆盖安装，无需先卸载。Windows 选 Setup.exe；Mac 按芯片选择对应 ZIP，解压后打开 DMG。ZIP 保留磁盘映像的 Finder 图标。Source.zip 仅供开发者使用。
 
-本版仍未完成四边灰块/闪空、全部缩放/切聊天/输入框遮挡的完整视觉验收；Mac 本版没有新增 UI 实测。beta.6 的原生升级及回退证据见其历史发布说明，不代表 beta.7 已完成新的端到端升级验收。
+本版未完成日用配置下的全链路升级、Mac 实机真实账户、四边收起逐帧灰块与闪空验收。Claude 未提供额度的账号仍无法验证额度。Windows 未做 Authenticode 发布者签名，Mac 为 ad-hoc 签名，未经 Apple 公证。
 
-## Pending acceptance
-- The user's beta.7 in-app update on the daily Windows installation.
-- Four-edge frame-by-frame no-blank and compositor acceptance. Transparent-window automated captures can show underlying windows and are not passing evidence.
-- Mac daily-account update and real-reading acceptance by the user.
-- Full Codex sidebar zoom, chat-switching, no-blank and input-occlusion acceptance on both platforms.
-- Claude account quota acceptance where the upstream callback does not supply quota data. Missing values are not simulated.
-- Mac packages are ad-hoc signed and not Developer ID notarized.
+## English
+
+This prerelease retires the in-app Codex sidebar on Windows and macOS. The monitor no longer starts, restarts or attaches to Codex for embedding. The independent desktop sidebar, workbench, read-only usage collection and Claude Code status-line integration remain. Existing profiles are reused. A previously opened debug port is not closed by the monitor. Antigravity and the new dashboard are not part of this release.
+
+The stable feed is unchanged. Daily-profile upgrades, native Mac account readings and frame-by-frame edge transitions remain unverified for this build. Windows is unsigned; Mac is ad-hoc signed and not notarized.

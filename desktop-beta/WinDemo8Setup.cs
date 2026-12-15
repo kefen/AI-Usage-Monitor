@@ -12,7 +12,7 @@ using System.Windows.Forms;
 [assembly: AssemblyFileVersion("0.16.19.0")]
 internal static class WinDemo8Setup
 {
-    private const string Version = "0.16.19-beta.7";
+    private const string Version = "0.16.19-beta.8";
     private const string Title = "AI Usage Monitor " + Version + " Setup";
     private const string AppName = "AI Usage Monitor";
     private const string LegacyMarkerValue = "AI Usage Monitor Demo.8 Test";

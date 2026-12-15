@@ -76,7 +76,7 @@ async function loadCodex(options,trace){
 }
 
 export function localCodexReader({options=()=>({}),load=trace=>loadCodex(options(),trace),clock=Date.now}={}){
-  let pending, cached=null, sidebar=null, last=0, lastGoodAt=0;
+  let pending, cached=null, last=0, lastGoodAt=0;
   let state='idle';
   let operation=0;
   const read=async(force=false,trace={})=>{
@@ -98,7 +98,6 @@ export function localCodexReader({options=()=>({}),load=trace=>loadCodex(options
       const data=projectCodexUsage(snapshot,now);
       data.reportedPlan=codexPlan(raw.limits?.rateLimitsByLimitId?.codex?.planType??raw.limits?.rateLimits?.planType);
       if(!codexHasReadings(data))return null;
-      sidebar={...(quota??{buckets:[],fetchedAt:null}),usage:activity??{},planBadge:data.reportedPlan??'?',planSource:data.reportedPlan?'desktop':'unknown'};
       state='desktop';
       return data;
     }).catch(error=>{state=error.code==='desktop-not-found'?'desktop-not-found':'read-failed';trace.failure=state;return null;})
@@ -111,6 +110,5 @@ export function localCodexReader({options=()=>({}),load=trace=>loadCodex(options
       }).finally(()=>{last=clock();pending=null;});
     return pending;
   };
-  return Object.assign(read,{state:()=>state,peek:()=>cached&&clock()-lastGoodAt<300000?cached:null,
-    sidebarPeek:()=>sidebar&&cached&&clock()-lastGoodAt<300000?{...sidebar,...(state==='cached'?{error:'Last refresh failed'}:{})}:null});
+  return Object.assign(read,{state:()=>state,peek:()=>cached&&clock()-lastGoodAt<300000?cached:null});
 }

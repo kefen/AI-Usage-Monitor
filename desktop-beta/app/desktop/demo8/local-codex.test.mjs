@@ -39,16 +39,16 @@ test('maps native Codex data and coalesces concurrent refreshes',async()=>{
   assert.equal(a.reportedPlan,'Pro');
   assert.equal(a.history['2026-10-31'],0);
   assert.equal(a.history['2026-11-01'],undefined);
-  assert.equal(read.sidebarPeek().usage.fetchedAt,now);
-  assert.equal(read.sidebarPeek().fetchedAt,now);
+  assert.equal(read.peek(),a);
+  assert.equal(read.peek().lastGoodAt,now);
 });
 
-test('embedded snapshot expires with the shared cache and keeps its original timestamp on failure',async()=>{
+test('shared snapshot expires and keeps its original timestamp on failure',async()=>{
  let now=Date.UTC(2026,10,23,12),fail=false;
  const read=localCodexReader({clock:()=>now,load:async()=>{if(fail)throw Error('timeout');return {limits:{rateLimits:{primary:{usedPercent:32,windowDurationMins:300}}}};}});
- await read();const stamp=read.sidebarPeek().fetchedAt;fail=true;now+=1000;await read(true);
- assert.equal(read.sidebarPeek().fetchedAt,stamp);assert.ok(read.sidebarPeek().error);
- now+=300000;assert.equal(read.sidebarPeek(),null);
+ await read();const stamp=read.peek().lastGoodAt;fail=true;now+=1000;await read(true);
+ assert.equal(read.peek().lastGoodAt,stamp);assert.ok(read.peek().stale);
+ now+=300000;assert.equal(read.peek(),null);
 });
 
 test('does not interpret a missing CLI as zero or a connection',async()=>{

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {codexLaunchCommand,openCodex} from './actions.mjs';
+import {desktopActionAllowed,codexLaunchCommand,openCodex} from './actions.mjs';
 
 test('Windows launches the registered desktop app via activation, not Explorer exit status',async()=>{
   const options={platform:'win32',systemRoot:'C:\\Windows'};
@@ -12,11 +12,16 @@ test('Windows launches the registered desktop app via activation, not Explorer e
   assert.equal((await openCodex({...options,execute:async()=>({stdout:'not-found\n'})})).state,'not-found');
   assert.equal((await openCodex({...options,execute:async()=>{throw Error('permission');}})).state,'activation-failed');
 });
-test('debug startup retains Windows Store activation and loopback arguments',()=>{
-  const [file,args]=codexLaunchCommand('win32','C:\\Windows',{debug:true});
-  assert.match(file,/powershell\.exe$/);
-  assert.match(args.at(-1),/ActivateApplication/);
-  assert.match(args.at(-1),/--remote-debugging-address=127\.0\.0\.1 --remote-debugging-port=9229/);
-  assert.doesNotMatch(args.at(-1),/--user-data-dir/);
-  assert.doesNotMatch(codexLaunchCommand('win32','C:\\Windows')[1].at(-1),/--remote-debugging-port/);
+test('normal activation never requests a debug port, even with legacy options',()=>{
+  for(const platform of ['win32','darwin']){
+    const [,args]=codexLaunchCommand(platform,'C:\\Windows',{debug:true});
+    assert.doesNotMatch(args.join(' '),/remote-debugging|9229|--user-data-dir/);
+  }
+});
+test('the workbench cannot invoke retired sidebar actions',()=>{
+  const frame='aum-preview://demo8/docs/previews/dual-platform-v2/frosted.html';
+  for(const action of ['embedded-sidebar','check-codex-sidebar','sync-sidebar-fields','choose-sidebar-settings'])
+    assert.equal(desktopActionAllowed(frame,true,action),false,action);
+  for(const action of ['open-codex','connect-claude','show-workspace','check-updates'])
+    assert.equal(desktopActionAllowed(frame,true,action),true,action);
 });

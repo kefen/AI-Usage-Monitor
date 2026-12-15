@@ -21,8 +21,8 @@ expected, cpu = bases[label]
 root = Path(__file__).resolve().parents[1]
 payload = root / "desktop-beta/app"
 version = json.loads((payload / "package.json").read_text())["version"]
-assert version == "0.16.19-beta.7"
-out = root / "dist/beta7"
+assert version == "0.16.19-beta.8"
+out = root / "dist/beta8"
 out.mkdir(parents=True, exist_ok=True)
 
 
