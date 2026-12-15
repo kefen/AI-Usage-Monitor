@@ -1,0 +1,32 @@
+name: Verify and stage beta.8 Mac packages
+on:
+  push:
+    branches: [codex/desktop-stage-beta8]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: kefen/AI-Usage-Monitor
+      EXPECTED: 9c39eed6973eb0c4ee5c10ebc989d8919d8eed10
+    steps:
+      - name: Verify build and stage exact artifacts in the existing draft only
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/49474729332" | jq -e --arg sha "$EXPECTED" '.conclusion=="success" and .head_sha==$sha and .head_branch=="codex/desktop-update-beta8"'
+          gh run download 49474729332 -R "$GH_REPO" -n beta8-Apple-Silicon -D artifacts
+          gh run download 49474729332 -R "$GH_REPO" -n beta8-Intel -D artifacts
+          cd artifacts
+          sha256sum -c - <<'HASHES'
+          051878da0f71a8f7b12b767ea6d1e66f6bfe177eddbde32f1605d317eccd4e6f  AI-Usage-Monitor-0.16.19-beta.8-r2-macOS-Apple-Silicon.dmg
+          fb79b312a7de4b347a24654f015417734b950ce3a2f802f83c1e38608282be1c  AI-Usage-Monitor-0.16.19-beta.8-r2-macOS-Apple-Silicon.zip
+          749f5b044bc2ef249dd9ec8243c870a67428aecb2c10b473bfb1531a6d450ca0  AI-Usage-Monitor-0.16.19-beta.8-r2-macOS-Intel.dmg
+          f9943dbcdb9fd081b2861326a198a1ba6f06e211f7260d9a5f61748e2e53fee1  AI-Usage-Monitor-0.16.19-beta.8-r2-macOS-Intel.zip
+          HASHES
+          gh api "repos/$GH_REPO/releases/482745334" | jq -e --arg sha "$EXPECTED" '.draft and .prerelease and .target_commitish==$sha and .tag_name=="v0.16.19-beta.8"'
+          gh release upload v0.16.19-beta.8 -R "$GH_REPO" AI-Usage-Monitor-0.16.19-beta.8-r2-macOS-{Apple-Silicon,Intel}.{dmg,zip}
