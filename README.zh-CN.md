@@ -1,56 +1,37 @@
 # AI Usage Monitor
+
 by KEFEN · [English](README.md)
 
-## 最新 Beta：Codex 内嵌 Sidebar 回归
+在 Windows 和 macOS 上查看 Codex 剩余额度、重置时间和本机 Token 用量。桌面端也能接收 Claude Code 状态行读数。独立的 Chrome 插件用于查看当前 ChatGPT 网页账户提供的用量。
 
-[0.16.19-beta.7 测试版：Windows x64、Mac Apple Silicon 和 Intel](https://github.com/kefen/AI-Usage-Monitor/releases/tag/v0.16.19-beta.7)。**这是预发布版，与稳定更新通道分开。**
+**自 2026 年 12 月 16 日起，项目暂停功能迭代。** 已有版本和源码保留下载，暂无新版计划。
 
-窄侧栏回到 **Codex 窗口内部**，在聊天导航旁查看真实周余和 Token，与工作台共用读数。它与吸附在屏幕四边的「桌面侧栏」是两个不同功能。
+## 版本与下载
 
-### Sidebar 界面示意
-
-<img src="docs/screenshots/codex-sidebar-component-example.png" alt="实际 Sidebar 组件使用虚构读数渲染，旁边为示例导航" width="680">
-
-以上直接使用现有 Sidebar 组件渲染，保留 36px 原始宽度、字体和指标间距，按 125% 比例展示。读数与导航内容均为虚构，周围导航为布局示意，不是日用 Codex 的实拍截图。示意图不代表视觉验收通过，也不代表官方集成。
-
-### Sidebar 功能与开启方法
-
-- **额度随时可见**：套餐、周余进度条、重置日期、可用重置次数、额度余额，以数据源实际提供的字段为准。
-- **Token 快速查看**：最近用量、日均、本周、本月和累计 Token；缺失值保留未提供状态，不编造为零。
-- **共用真实读数**：内嵌侧栏、桌面侧栏与工作台使用同一套采集结果。
-- **记住开关选择**：首次使用默认尝试连接；手动关闭后，下次启动保持关闭。
-- **直接在工具内管理**：启用/关闭、检测内嵌连接、配置显示内容，不再依赖单独的桌面启动入口。
-
-- 入口：「平台与连接 > Codex > Codex 内嵌侧栏」。首次启动默认尝试连接；用户手动关闭后，下次启动不会重新开启。
-- 沿用日用 Codex 配置。需要重启时确认一次，再以 **127.0.0.1:9229** 本机调试连接启动并接回侧栏；不抢占其他程序的端口。
-- 属于非官方集成，不是 Codex 官方插件，Codex 更新可能影响兼容性。本机调试连接可选择不开启，不应暴露到外网。
-- **Claude Code 是官方状态行回调接入**，不是注入 Claude 桌面窗口的侧栏；已有自定义状态行不覆盖，收到真实回调才显示已连接，缺失额度显示未提供。
-- beta.5 及之后通过「设置 > 检查更新」使用独立签名 Beta 通道；更早 Beta 需原位安装一次，请勿先卸载。
-
-beta.7 新增有大小上限的本地投递回执，区分旧检测快照与实际未同步。Windows 日用测试超过一小时，246 条源读数与渲染回执一致。**完整视觉验收仍未完成**：四边灰块/瞬间闪空、全部缩放和切聊天场景、输入框遮挡仍待验收；本版未新增 Mac UI 实测。Mac 包为 ad-hoc 签名，未作 Apple Developer ID 公证。[发布说明与限制](desktop-beta/RELEASE.md)
-
-## 稳定版本：工作台、桌面侧栏与网页插件
-
-想看趋势，打开工作台；只想随时看周余，把桌面侧栏拖到屏幕任意一边。移开鼠标后侧栏收起，悬停再展开。也可以固定位置、保持置顶。两个界面共用玻璃透明度。
-
-| 平台 | 下载 | 安装 |
+| 版本 | 下载 | 如何选择 |
 | --- | --- | --- |
-| Windows x64 | [0.16.18 安装程序](https://github.com/kefen/AI-Usage-Monitor/releases/tag/windows%2Fv0.16.18) | 0.16.17 可在应用内更新 |
-| macOS | [0.16.18 DMG](https://github.com/kefen/AI-Usage-Monitor/releases/tag/macos%2Fv0.16.18) | M 系列选 Apple Silicon，Intel 选 Intel |
-| Chrome | [0.6.0 ZIP](https://github.com/kefen/AI-Usage-Monitor/releases/tag/chrome%2Fv0.6.0) | 解压后加载；升级请覆盖原目录并重新加载 |
+| Windows 稳定版 | [0.16.18](https://github.com/kefen/AI-Usage-Monitor/releases/tag/windows/v0.16.18) | x64 安装程序 |
+| macOS 稳定版 | [0.16.18](https://github.com/kefen/AI-Usage-Monitor/releases/tag/macos/v0.16.18) | M 系列选 Apple Silicon，Intel 芯片选 Intel |
+| Chrome 插件 | [0.6.0](https://github.com/kefen/AI-Usage-Monitor/releases/tag/chrome/v0.6.0) | 解压插件 ZIP，在扩展程序页面加载解压后的文件夹 |
+| 桌面预发布版 | [0.16.19-beta.8](https://github.com/kefen/AI-Usage-Monitor/releases/tag/v0.16.19-beta.8) | Windows 选 x64 安装程序，Mac 按芯片选择 ZIP，解压后打开 DMG |
 
-0.16.18 的本地活动默认显示最近 7 个 UTC 日期，跨月可查；本月筛选与 CSV 导出保持一致。Windows 和两种架构的 Mac 已验证从 0.16.17 应用内更新并保留设置；Mac 新版启动失败时会恢复上一份可用应用。[原生验收记录](https://github.com/kefen/AI-Usage-Monitor/actions/runs/46619126368)
+**beta.8 已在 Windows 和 macOS 上移除 Codex 窗口内的侧栏，保留独立桌面侧栏。** 监控器不再为了内嵌而启动、重启 Codex 或连接 9229 端口。
 
-桌面端分开显示 Codex 和 Claude Code 的数据。Claude Code 通过状态行回调接入；配置存在不等于已经收到回调，未返回的额度不当作零。Chrome 插件独立运行，只读取当前 ChatGPT 网页给出的用量，折叠时仍显示周余。
+桌面稳定版和 Beta 使用独立更新通道。beta.5 及之后可通过「设置 → 检查更新」升级，更早的 Beta 需先原位覆盖升级一次。Windows 测试包未做发布者签名，Mac 测试包采用 ad-hoc 签名，未经 Apple 公证。[beta.8 对应源码](https://github.com/kefen/AI-Usage-Monitor/tree/v0.16.19-beta.8/desktop-beta) · [发布说明与验收范围](https://github.com/kefen/AI-Usage-Monitor/releases/tag/v0.16.19-beta.8)
 
-Chrome 0.6.0：同一面板展开与收起。截图是拍摄时的读数，并非实时数据。
+## 主要功能
 
-## 往期版本：工具内显示
+- **工作台**：查看数据源提供的额度、重置时间、Token 趋势和近期本地活动。本机 Token 统计不等于完整账户用量或 API 账单。
+- **独立桌面侧栏**：可吸附在屏幕四边，悬停展开或固定显示。它与工作台共用读数和玻璃透明度设置。
+- **Claude Code**：收到真实状态行回调才显示已连接，不覆盖已有自定义状态行。缺失的额度显示「未提供」，不按零处理。
+- **Chrome 插件**：无需运行桌面端。收起面板仍可查看周余；升级时覆盖原目录，重新加载扩展，再刷新 ChatGPT 网页。
 
-旧版的窄栏在 **Codex 窗口内部**，不是当前的桌面贴边栏。公开记录中的 Codex 内嵌系列包括 Windows **0.13.6、0.13.7、0.13.8、0.14.0、0.14.1**，macOS **0.5.4-alpha.4、0.5.4-alpha.5、0.6.0-alpha.1**。历史兼容性不代表能适配今天的 Codex。
+<a id="sidebar-功能与开启方法"></a>
 
-**Claude Code：本地桌面版 0.15.2** 的安装包中包含终端状态行输出。它在 Claude Code 终端内显示，不是 Claude 桌面窗口里的独立侧栏。未找到 0.15.2 对应的公开 Release；上面列举的 Codex 标签不代表同期也支持 Claude。
+## 往期内嵌功能
 
-[旧版完整说明与截图](README.legacy.zh-CN.md) · [历史下载](https://github.com/kefen/AI-Usage-Monitor/releases) · [安全与隐私](SECURITY.md)
+[beta.7](https://github.com/kefen/AI-Usage-Monitor/releases/tag/v0.16.19-beta.7) 和部分早期版本曾在 Codex 窗口内部显示侧栏，包括 Windows 0.13.6、0.13.7、0.13.8、0.14.0、0.14.1，以及 macOS 0.5.4-alpha.4、0.5.4-alpha.5、0.6.0-alpha.1。旧版开启方法不适用于 beta.8，也不保证兼容目前的 Codex。Claude Code 的终端状态行是另一项独立功能。
 
-非官方工具。Token 统计不等同于 API 账单。
+[旧版说明](README.legacy.zh-CN.md) · [历史版本](https://github.com/kefen/AI-Usage-Monitor/releases) · [安全与隐私](SECURITY.md)
+
+由 KEFEN 开发的非官方工具。
